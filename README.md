@@ -2,9 +2,9 @@
 
 > 飞牛 fnOS 原生应用：定时把本机最新的 IPv6 地址写入 **EdgeOne 源站组** 和 **DNSPod AAAA 记录**。
 
-![EdgeOne 主界面](doc/image/1.png)
+![应用中心](doc/image/0.png)
 
-<p align="center"><sub>EdgeOne 主界面：运行状态、本机 IPv6、源站组列表</sub></p>
+<p align="center"><sub>在飞牛应用中心安装后即可打开；应用依赖 Node.js v22。</sub></p>
 
 ## 目录
 
@@ -39,6 +39,12 @@
 ## 界面预览
 
 > 以下截图为 1.0.0 的实际界面；截图中的站点 ID、域名、源站组名称等仅为演示数据。
+
+### EdgeOne 主界面
+
+![EdgeOne 主界面](doc/image/1.png)
+
+<p align="center"><sub>运行状态、本机 IPv6、源站组列表。</sub></p>
 
 ### EdgeOne 设置
 
@@ -225,7 +231,7 @@ A native fnOS app that periodically writes the NAS's latest IPv6 address to **Ed
 
 ### Screenshots
 
-See the [界面预览](#界面预览) section above for all five screenshots.
+See the [界面预览](#界面预览) section above for the full gallery.
 
 ### Requirements
 

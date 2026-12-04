@@ -63,7 +63,7 @@
   - 所有登录用户可操作。
 - 文档变更（未发版）：`AGENTS.md` 已重写为可复用的 fnOS 原生应用通用模板，补充了平台事实、推荐架构、构建规范、测试边界、已知坑和开工 SOP；应用代码与版本号未变。
 - 构建工具变更（未发版）：本机 fnpack 已升级到 1.3.4。1.3.4 的 `build` 默认要求开发者证书，`scripts/build.js` 改为默认追加 `--nosign` 生成本地未签名包；需要签名时用 `--sign`（需先 `fnpack cert import -key ... -crt ...` 导入证书）。同时增加 fnpack 版本检查（≥1.3.4）。
-- 界面/文档变更（未发版）：所有输入框占位提示改为虚构示例（API ID `123456`、ZoneId `zone-xxxxxxxxxxxx`、域名 `www.example.com` 等），不再使用真实测试数据；README 重写为图文版，引用 `doc/image/1.png` ~ `5.png` 五张截图。
+- 界面/文档变更（未发版）：所有输入框占位提示改为虚构示例（API ID `123456`、ZoneId `zone-xxxxxxxxxxxx`、域名 `www.example.com` 等），不再使用真实测试数据；README 重写为图文版，引用 `doc/image/0.png` ~ `5.png` 六张截图（0 为应用中心，1~5 为应用界面）。
 
 ## 当前进度
 
