@@ -1,0 +1,14 @@
+{
+    ".url": {
+        "fn-daen-edgeone-dnspod.main": {
+            "title": "Daen的ED",
+            "icon": "images/icon_{0}.png",
+            "type": "iframe",
+            "protocol": "",
+            "gatewayPrefix": "/app/fn-daen-edgeone-dnspod",
+            "gatewaySocket": "app.sock",
+            "url": "/app/fn-daen-edgeone-dnspod",
+            "allUsers": true
+        }
+    }
+}

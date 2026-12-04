@@ -1,0 +1,5 @@
+#!/bin/bash
+# 安装文件落地前执行：提前创建日志目录。
+# 即使系统已创建，mkdir -p 也是幂等的。
+mkdir -p "${TRIM_PKGVAR}/logs"
+exit 0

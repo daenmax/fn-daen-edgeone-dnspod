@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <title>Daen的ED</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app">
+    <header class="app-header glass">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">ED</div>
+        <div class="brand-text">
+          <h1>Daen的ED</h1>
+          <p>EdgeOne 源站组 · DNSPod AAAA 自动更新</p>
+        </div>
+      </div>
+      <span class="version-chip" id="appVersion">v1.0.0</span>
+    </header>
+
+    <nav class="tabs glass" role="tablist" aria-label="功能切换">
+      <button class="tab active" type="button" role="tab" data-svc="edgeone" aria-selected="true">EdgeOne</button>
+      <button class="tab" type="button" role="tab" data-svc="dnspod" aria-selected="false">DNSPod</button>
+    </nav>
+
+    <main class="panel glass" id="panel">
+      <div class="toolbar">
+        <div class="toolbar-left">
+          <button class="btn" type="button" id="settingsBtn">设置</button>
+          <button class="btn primary" type="button" id="toggleBtn">启动</button>
+          <button class="btn" type="button" id="syncBtn">立即同步</button>
+          <button class="btn" type="button" id="logsBtn">日志</button>
+        </div>
+        <div class="toolbar-right">
+          <span class="ipv6-line" title="最近一次成功获取的 IPv6">
+            本机 IPv6：<code id="currentIp" class="ip-copy">—</code>
+          </span>
+          <span class="status-badge never" id="statusBadge">未运行</span>
+        </div>
+      </div>
+
+      <div class="list-head">
+        <div>
+          <h2 id="listTitle">源站组列表</h2>
+          <p class="list-hint" id="listHint">任务运行中时，列表不可编辑。</p>
+        </div>
+        <button class="btn" type="button" id="addBtn">＋ 添加</button>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr id="tableHead"></tr>
+          </thead>
+          <tbody id="rowsBody"></tbody>
+        </table>
+        <div class="empty" id="emptyState" hidden>
+          <div class="empty-icon" aria-hidden="true">⌁</div>
+          <p id="emptyText">还没有数据，点击“添加”开始。</p>
+        </div>
+      </div>
+    </main>
+
+    <footer class="app-footer">
+      <span>Daen的ED · 数据仅保存在本机</span>
+      <span id="nodeInfo"></span>
+    </footer>
+  </div>
+
+  <!-- 设置弹窗 -->
+  <div class="modal-backdrop" id="settingsModal" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+      <div class="modal-head">
+        <h2 id="settingsTitle">设置</h2>
+        <button class="icon-btn" type="button" data-close="settingsModal" aria-label="关闭">×</button>
+      </div>
+      <form id="settingsForm" class="modal-body" novalidate>
+        <section class="group">
+          <h3>1. 凭据</h3>
+
+          <div class="cred-block" data-cred="edgeone">
+            <p class="hint">
+              如何获取？
+              <a href="https://console.cloud.tencent.com/cam/capi" target="_blank" rel="noopener noreferrer">腾讯云访问管理 &gt; API 密钥</a>
+            </p>
+            <label class="field">
+              <span>SecretId</span>
+              <input type="text" id="secretId" autocomplete="off" spellcheck="false" placeholder="AKIDxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx">
+            </label>
+            <label class="field">
+              <span>SecretKey</span>
+              <input type="text" id="secretKey" autocomplete="off" spellcheck="false" placeholder="xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx">
+            </label>
+          </div>
+
+          <div class="cred-block" data-cred="dnspod">
+            <p class="hint">
+              如何获取？
+              <a href="https://console.dnspod.cn/account/token/token" target="_blank" rel="noopener noreferrer">DNSPod 控制台 &gt; API Token</a>
+            </p>
+            <label class="field">
+              <span>API ID</span>
+              <input type="text" id="apiId" autocomplete="off" spellcheck="false" placeholder="123456">
+            </label>
+            <label class="field">
+              <span>API Token</span>
+              <input type="text" id="apiToken" autocomplete="off" spellcheck="false" placeholder="xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx">
+            </label>
+          </div>
+
+          <div class="test-row">
+            <button class="btn" type="button" id="testConnBtn">测试连接</button>
+            <span class="test-result" id="testConnResult" role="status"></span>
+          </div>
+        </section>
+
+        <section class="group">
+          <h3>2. 同步周期</h3>
+          <div class="inline-fields">
+            <label class="field">
+              <span>每</span>
+              <input type="number" id="intervalValue" min="1" max="1440" step="1" inputmode="numeric">
+            </label>
+            <label class="field field-unit">
+              <span>单位</span>
+              <select id="intervalUnit">
+                <option value="minute">分钟</option>
+                <option value="hour">小时</option>
+              </select>
+            </label>
+          </div>
+          <p class="hint">允许范围：1 分钟 ~ 24 小时。从任务启动时刻开始计时。</p>
+        </section>
+
+        <section class="group">
+          <h3>3. IPv6 获取</h3>
+          <label class="field">
+            <span>获取方式</span>
+            <select id="ipv6Source">
+              <option value="online">在线获取</option>
+              <option value="nic">网卡</option>
+            </select>
+          </label>
+
+          <div id="onlineBlock">
+            <label class="field">
+              <span>在线服务</span>
+              <select id="onlineService"></select>
+            </label>
+            <p class="hint" id="onlineServiceHint"></p>
+          </div>
+
+          <div id="nicBlock" hidden>
+            <label class="field">
+              <span>网卡</span>
+              <select id="nicName"></select>
+            </label>
+            <p class="hint">只使用全局 IPv6，自动排除 fe80:: 链路本地、临时和弃用地址。</p>
+          </div>
+
+          <div class="test-row">
+            <button class="btn" type="button" id="testIpv6Btn">测试获取</button>
+            <span class="test-result" id="testIpv6Result" role="status"></span>
+          </div>
+        </section>
+
+        <p class="form-error" id="settingsError" hidden></p>
+
+        <div class="modal-actions">
+          <button class="btn" type="button" data-close="settingsModal">取消</button>
+          <button class="btn primary" type="submit" id="saveSettingsBtn">保存</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 添加 / 修改弹窗 -->
+  <div class="modal-backdrop" id="targetModal" hidden>
+    <div class="modal modal-sm" role="dialog" aria-modal="true" aria-labelledby="targetTitle">
+      <div class="modal-head">
+        <h2 id="targetTitle">添加</h2>
+        <button class="icon-btn" type="button" data-close="targetModal" aria-label="关闭">×</button>
+      </div>
+      <form id="targetForm" class="modal-body" novalidate>
+        <div data-target="edgeone">
+          <label class="field">
+            <span>站点 ID（ZoneId）</span>
+            <input type="text" id="zoneId" autocomplete="off" spellcheck="false" placeholder="zone-xxxxxxxxxxxx">
+          </label>
+          <label class="field">
+            <span>源站组名称</span>
+            <input type="text" id="groupNames" autocomplete="off" spellcheck="false" placeholder="group1,group2">
+          </label>
+          <p class="hint">多个源站组用英文逗号分隔；只允许字母、数字、下划线、短横线。</p>
+        </div>
+
+        <div data-target="dnspod" hidden>
+          <label class="field">
+            <span>域名</span>
+            <input type="text" id="domain" autocomplete="off" spellcheck="false" placeholder="www.example.com">
+          </label>
+          <p class="hint">填写完整主机名。记录类型固定为 AAAA，不存在时会自动创建。</p>
+        </div>
+
+        <p class="form-error" id="targetError" hidden></p>
+
+        <div class="modal-actions">
+          <button class="btn" type="button" data-close="targetModal">取消</button>
+          <button class="btn primary" type="submit" id="saveTargetBtn">保存</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 日志弹窗 -->
+  <div class="modal-backdrop" id="logsModal" hidden>
+    <div class="modal modal-wide" role="dialog" aria-modal="true" aria-labelledby="logsTitle">
+      <div class="modal-head">
+        <h2 id="logsTitle">日志</h2>
+        <button class="icon-btn" type="button" data-close="logsModal" aria-label="关闭">×</button>
+      </div>
+      <div class="modal-body">
+        <pre class="log-view" id="logContent">加载中…</pre>
+        <div class="modal-actions">
+          <button class="btn" type="button" id="clearLogBtn">清空日志</button>
+          <div class="spacer"></div>
+          <button class="btn" type="button" id="refreshLogBtn">刷新</button>
+          <button class="btn primary" type="button" data-close="logsModal">关闭</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 通用确认 / 提示弹窗 -->
+  <div class="modal-backdrop" id="confirmModal" hidden>
+    <div class="modal modal-sm" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+      <div class="modal-head">
+        <h2 id="confirmTitle">确认</h2>
+      </div>
+      <div class="modal-body">
+        <p class="confirm-message" id="confirmMessage"></p>
+        <div class="modal-actions">
+          <button class="btn" type="button" id="confirmCancel">取消</button>
+          <button class="btn danger" type="button" id="confirmOk">确定</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-wrap" id="toastWrap" aria-live="polite"></div>
+
+  <noscript>
+    <div class="noscript">需要启用 JavaScript 才能使用 Daen的ED。</div>
+  </noscript>
+
+  <script src="app.js" defer></script>
+</body>
+</html>

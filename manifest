@@ -1,0 +1,22 @@
+appname               = fn-daen-edgeone-dnspod
+version               = 1.0.0
+display_name          = Daen的ED
+desc                  = 定时为 EdgeOne 修改源站组、为 DNSPod 修改域名 AAAA 解析值
+source                = thirdparty
+platform              = all
+
+maintainer            = DaenMax
+maintainer_url        = https://github.com/daenmax
+distributor           = GitHub
+distributor_url       = https://github.com/daenmax/fn-daen-edgeone-dnspod
+
+os_min_version        = 1.2.1102
+
+desktop_uidir         = ui
+desktop_applaunchname = fn-daen-edgeone-dnspod.main
+
+install_dep_apps      = nodejs_v22
+
+ctl_stop              = true
+checkport             = false
+disable_authorization_path = true
