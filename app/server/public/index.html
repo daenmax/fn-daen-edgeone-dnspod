@@ -17,7 +17,7 @@
           <p>EdgeOne 源站组 · DNSPod AAAA 自动更新</p>
         </div>
       </div>
-      <span class="version-chip" id="appVersion">v1.0.0</span>
+      <span class="version-chip" id="appVersion">v1.0.1</span>
     </header>
 
     <nav class="tabs glass" role="tablist" aria-label="功能切换">
@@ -157,7 +157,7 @@
               <span>网卡</span>
               <select id="nicName"></select>
             </label>
-            <p class="hint">只使用全局 IPv6，自动排除 fe80:: 链路本地、临时和弃用地址。</p>
+            <p class="hint">只使用全局 IPv6，自动排除 fe80:: 链路本地；自动检测可用性，多个地址时优先系统实际出口地址。</p>
           </div>
 
           <div class="test-row">

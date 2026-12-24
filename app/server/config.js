@@ -16,7 +16,7 @@ const APP_NAME = 'fn-daen-edgeone-dnspod';
 const GATEWAY_PREFIX = process.env.GATEWAY_PREFIX || `/app/${APP_NAME}`;
 
 // cmd/main 会从 manifest 读取版本号并通过环境变量传入，避免版本号在多处维护。
-const APP_VERSION = process.env.APP_VERSION || '1.0.0';
+const APP_VERSION = process.env.APP_VERSION || '1.0.1';
 
 // 应用进程内的绝对路径
 const SERVER_DIR = __dirname;
@@ -49,6 +49,31 @@ const IPV6_TIMEOUT_MS = 10 * 1000;
 const API_TIMEOUT_MS = 15 * 1000;
 const API_RETRY_DELAY_MS = 2 * 1000;
 
+// 网卡模式 / 在线模式：通过 UDP connect 让内核选择实际出口 IPv6（不发送任何数据包）。
+// 目标只用公网 IPv6 字面量，不做 DNS 解析；第一个有路由即可。
+const OUTBOUND_PROBE_TARGETS = [
+  '2400:3200::1',          // AliDNS
+  '2402:4e00::',           // DNSPod
+  '2001:4860:4860::8888',  // Google DNS
+];
+const OUTBOUND_PROBE_TIMEOUT_MS = 1000;
+
+// 探测本机 IPv6 源地址是否真的能出网（按源地址绑定 TCP 连接）。
+// 有些前缀能配置在网卡上但上游没有回程路由，TCP 会一直超时。
+const SOURCE_PROBE_TARGETS = [
+  { host: '2400:3200::1', port: 53 },
+  { host: '2400:3200::1', port: 443 },
+  { host: '2402:4e00::', port: 53 },
+  { host: '2606:4700:4700::1111', port: 443 },
+  { host: 'ipv6.icanhazip.com', port: 443 },
+  { host: 'ipv6.seeip.org', port: 443 },
+  { host: 'ipv6.wtfismyip.com', port: 443 },
+  { host: 'v6.ident.me', port: 443 },
+  { host: 'api-ipv6.ip.sb', port: 443 },
+];
+const SOURCE_PROBE_TIMEOUT_MS = 2000;
+const MAX_SOURCE_CANDIDATES = 8;
+
 // DNSPod 自动创建记录时使用“默认”线路，TTL 固定 600 秒
 const DNSPOD_CREATE_TTL = 600;
 const DNSPOD_DEFAULT_LINE = '默认';
@@ -73,6 +98,10 @@ const ONLINE_SERVICES = {
   identme: {
     label: 'ident.me',
     url: 'https://v6.ident.me',
+  },
+  ipsb: {
+    label: 'ip.sb',
+    url: 'https://api-ipv6.ip.sb/ip',
   },
 };
 
@@ -184,6 +213,11 @@ module.exports = {
   IPV6_TIMEOUT_MS,
   API_TIMEOUT_MS,
   API_RETRY_DELAY_MS,
+  OUTBOUND_PROBE_TARGETS,
+  OUTBOUND_PROBE_TIMEOUT_MS,
+  SOURCE_PROBE_TARGETS,
+  SOURCE_PROBE_TIMEOUT_MS,
+  MAX_SOURCE_CANDIDATES,
   DNSPOD_CREATE_TTL,
   DNSPOD_DEFAULT_LINE,
   MAX_BODY_BYTES,

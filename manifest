@@ -1,5 +1,5 @@
 appname               = fn-daen-edgeone-dnspod
-version               = 1.0.0
+version               = 1.0.1
 display_name          = Daen的ED
 desc                  = 定时为 EdgeOne 修改源站组、为 DNSPod 修改域名 AAAA 解析值
 source                = thirdparty

@@ -572,10 +572,14 @@ async function testIpv6() {
   try {
     const data = await api(`/api/${svc}/test-ipv6`, { method: 'POST', body: payload });
     if (data.success) {
+      const bySelection = data.selection && data.selection !== 'sorted';
       const extra = data.candidates && data.candidates.length > 1
-        ? `（该网卡共 ${data.candidates.length} 个候选，默认使用第一个）`
+        ? `（该网卡共 ${data.candidates.length} 个候选，${bySelection ? '已按可用性与系统实际出口选择' : '默认使用第一个'}）`
         : '';
-      out.textContent = `${data.ip} · 来源：${data.source} ${extra}`;
+      const sourceNote = data.source && data.source.startsWith('online') && data.localAddress
+        ? `，本机源地址：${data.localAddress}`
+        : '';
+      out.textContent = `${data.ip} · 来源：${data.source}${sourceNote} ${extra}`;
       out.className = 'test-result ok';
     } else {
       out.textContent = data.message;
